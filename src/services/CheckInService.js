@@ -44,7 +44,7 @@ class CheckInService {
     if (!booking.seat) {
       throw new Error('Сначала выберите место');
     }
-    if (this.locks.ownerOf(flight.id, booking.seat) !== pnr) {
+    if (!this.locks.isOwnedBy(flight.id, booking.seat, pnr)) {
       throw new Error('Блокировка места истекла');
     }
     booking.markCheckedIn();

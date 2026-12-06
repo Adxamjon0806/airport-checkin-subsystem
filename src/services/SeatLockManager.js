@@ -14,11 +14,16 @@ class SeatLockManager {
     return `lock:${flightId}:${seat}`;
   }
 
+  /** Блокировка действует, если она существует и не истекла. */
+  isActive(entry, now) {
+    return Boolean(entry) && entry.expiresAt > now;
+  }
+
   lock(flightId, seat, owner) {
     const key = this.key(flightId, seat);
     const current = this.store.get(key);
     const now = this.clock.now().getTime();
-    if (current && current.expiresAt > now && current.owner !== owner) {
+    if (this.isActive(current, now) && current.owner !== owner) {
       return false;
     }
     this.store.set(key, { owner, expiresAt: now + this.ttlMs });
@@ -37,10 +42,12 @@ class SeatLockManager {
 
   ownerOf(flightId, seat) {
     const current = this.store.get(this.key(flightId, seat));
-    if (!current || current.expiresAt <= this.clock.now().getTime()) {
-      return null;
-    }
-    return current.owner;
+    return this.isActive(current, this.clock.now().getTime()) ? current.owner : null;
+  }
+
+  /** Принадлежит ли действующая блокировка месту указанному владельцу. */
+  isOwnedBy(flightId, seat, owner) {
+    return this.ownerOf(flightId, seat) === owner;
   }
 }
 
