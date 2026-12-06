@@ -40,3 +40,21 @@ test('TC-N03 смена статуса доставляется всем под�
   assert.deepStrictEqual(a.calls[0].change, { type: 'STATUS', from: 'SCHEDULED', to: 'DELAYED' });
   assert.strictEqual(b.calls.length, 1);
 });
+
+test('TC-N04 неизвестный статус отклоняется и не рассылается', () => {
+  const subject = new FlightStatusSubject();
+  const s = spy();
+  subject.subscribe(s);
+  assert.throws(() => subject.changeStatus(makeFlight(), 'LOST'), /Неизвестный статус/);
+  assert.strictEqual(s.calls.length, 0);
+});
+
+test('TC-N05 ошибка одного подписчика не мешает остальным', () => {
+  const subject = new FlightStatusSubject();
+  const bad = { update() { throw new Error('шлюз недоступен'); } };
+  const good = spy();
+  subject.subscribe(bad);
+  subject.subscribe(good);
+  subject.changeGate(makeFlight(), 'C1');
+  assert.strictEqual(good.calls.length, 1);
+});
