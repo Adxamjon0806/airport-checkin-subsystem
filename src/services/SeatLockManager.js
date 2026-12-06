@@ -42,10 +42,12 @@ class SeatLockManager {
 
   ownerOf(flightId, seat) {
     const current = this.store.get(this.key(flightId, seat));
-    if (!current || current.expiresAt <= this.clock.now().getTime()) {
-      return null;
-    }
-    return current.owner;
+    return this.isActive(current, this.clock.now().getTime()) ? current.owner : null;
+  }
+
+  /** Принадлежит ли действующая блокировка месту указанному владельцу. */
+  isOwnedBy(flightId, seat, owner) {
+    return this.ownerOf(flightId, seat) === owner;
   }
 }
 
