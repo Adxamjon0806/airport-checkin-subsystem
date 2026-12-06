@@ -1,0 +1,12 @@
+# зависимости и результаты сборки
+node_modules/
+coverage/
+dist/
+
+# окружение и служебные файлы
+.env
+.env.*
+*.log
+.DS_Store
+.idea/
+.vscode/
