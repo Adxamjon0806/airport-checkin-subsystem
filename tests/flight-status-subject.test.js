@@ -29,3 +29,14 @@ test('TC-N02 после отписки уведомления не приход�
   subject.changeGate(makeFlight(), 'B7');
   assert.strictEqual(s.calls.length, 0);
 });
+
+test('TC-N03 смена статуса доставляется всем подписчикам', () => {
+  const subject = new FlightStatusSubject();
+  const a = spy();
+  const b = spy();
+  subject.subscribe(a);
+  subject.subscribe(b);
+  subject.changeStatus(makeFlight(), 'DELAYED');
+  assert.deepStrictEqual(a.calls[0].change, { type: 'STATUS', from: 'SCHEDULED', to: 'DELAYED' });
+  assert.strictEqual(b.calls.length, 1);
+});
