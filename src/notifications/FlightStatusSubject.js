@@ -22,9 +22,16 @@ class FlightStatusSubject {
   }
 
   publish(flight, change) {
+    const errors = [];
     for (const observer of this.observers) {
-      observer.update(flight, change);
+      try {
+        observer.update(flight, change);
+      } catch (err) {
+        // сбой одного канала (SMS, Push) не должен останавливать остальные (риск R09)
+        errors.push(err);
+      }
     }
+    return errors;
   }
 
   changeGate(flight, gate) {
