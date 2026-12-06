@@ -14,6 +14,11 @@ class SeatLockManager {
     return `lock:${flightId}:${seat}`;
   }
 
+  /** Блокировка действует, если она существует и не истекла. */
+  isActive(entry, now) {
+    return Boolean(entry) && entry.expiresAt > now;
+  }
+
   lock(flightId, seat, owner) {
     const key = this.key(flightId, seat);
     const current = this.store.get(key);
