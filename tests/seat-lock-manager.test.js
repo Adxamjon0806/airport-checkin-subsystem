@@ -77,3 +77,12 @@ test('TC-L09 одновременные попытки: из 100 владель�
   }
   assert.strictEqual(ok, 1);
 });
+
+test('TC-L10 isOwnedBy: владелец подтверждается, чужой и истёкший — нет', () => {
+  const { clock, locks } = driver();
+  locks.lock('F1', '12B', 'PNR001');
+  assert.strictEqual(locks.isOwnedBy('F1', '12B', 'PNR001'), true);
+  assert.strictEqual(locks.isOwnedBy('F1', '12B', 'PNR002'), false);
+  clock.advance(TTL_MS + 1);
+  assert.strictEqual(locks.isOwnedBy('F1', '12B', 'PNR001'), false);
+});
