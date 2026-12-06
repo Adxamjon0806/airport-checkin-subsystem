@@ -23,7 +23,7 @@ class SeatLockManager {
     const key = this.key(flightId, seat);
     const current = this.store.get(key);
     const now = this.clock.now().getTime();
-    if (current && current.expiresAt > now && current.owner !== owner) {
+    if (this.isActive(current, now) && current.owner !== owner) {
       return false;
     }
     this.store.set(key, { owner, expiresAt: now + this.ttlMs });
