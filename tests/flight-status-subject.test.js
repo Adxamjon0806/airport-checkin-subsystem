@@ -20,3 +20,12 @@ test('TC-N01 подписчик получает уведомление о см�
   assert.strictEqual(s.calls.length, 1);
   assert.deepStrictEqual(s.calls[0].change, { type: 'GATE', from: 'A3', to: 'B7' });
 });
+
+test('TC-N02 после отписки уведомления не приходят', () => {
+  const subject = new FlightStatusSubject();
+  const s = spy();
+  subject.subscribe(s);
+  subject.unsubscribe(s);
+  subject.changeGate(makeFlight(), 'B7');
+  assert.strictEqual(s.calls.length, 0);
+});
